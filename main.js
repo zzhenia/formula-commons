@@ -180,6 +180,7 @@
         // Mark as unlocked
         var slug = modal.getAttribute('data-slug');
         if (slug) markUnlocked(slug);
+        trackSignup('resource-gate:' + gateSlug);
 
         // Show success state
         if (modalForm) modalForm.style.display = 'none';
@@ -189,6 +190,13 @@
           modalSuccessLink.textContent = currentCta;
         }
       });
+    }
+
+    // GA4 key event for every newsletter signup (both forms).
+    function trackSignup(location) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'newsletter_signup', { form_location: location });
+      }
     }
 
     // Signup relay — fire-and-forget; the unlock UX never blocks on it
@@ -270,6 +278,8 @@
             hp: hp
           });
         });
+
+        trackSignup(nlForm.getAttribute('data-resource') || 'newsletter');
 
         // Show confirmation. Hide the fields rather than replacing innerHTML:
         // the Turnstile iframe lives inside this form, and wiping it mid-challenge
